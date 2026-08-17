@@ -5,6 +5,7 @@ const defaults = {
   flagAudio: true,
   minTextLength: 120,
   showInlineBadges: true,
+  showReplacement: true,
   showOverlay: true
 };
 
@@ -15,6 +16,7 @@ function load() {
     document.getElementById("flagImages").checked = s.flagImages;
     document.getElementById("flagAudio").checked = s.flagAudio;
     document.getElementById("showInlineBadges").checked = s.showInlineBadges;
+    document.getElementById("showReplacement").checked = s.showReplacement;
     document.getElementById("showOverlay").checked = s.showOverlay;
     document.getElementById("minTextLength").value = s.minTextLength;
   });
@@ -27,6 +29,7 @@ function save() {
     flagImages: document.getElementById("flagImages").checked,
     flagAudio: document.getElementById("flagAudio").checked,
     showInlineBadges: document.getElementById("showInlineBadges").checked,
+    showReplacement: document.getElementById("showReplacement").checked,
     showOverlay: document.getElementById("showOverlay").checked,
     minTextLength: Math.max(80, Math.min(2000, parseInt(document.getElementById("minTextLength").value, 10) || 120))
   };

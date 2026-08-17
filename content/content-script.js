@@ -7,9 +7,13 @@
  *   service worker for the badge counter.
  */
 
+
 (async () => {
   if (window.__truthlensInjected) return;
   window.__truthlensInjected = true;
+  
+  const imagesBaseUrl = chrome.runtime.getURL("images/")
+  const REPLACEMENT_IMAGE = imagesBaseUrl + "mabel.jpg";
 
   const detectorBaseUrl = chrome.runtime.getURL("detectors/");
   const [textMod, imageMod, audioMod] = await Promise.all([
@@ -53,6 +57,7 @@
           flagAudio: true,
           minTextLength: 120,
           showInlineBadges: true,
+          showReplacement: true,
           showOverlay: true
         },
         res
@@ -103,6 +108,7 @@
       .filter(img => isVisible(img) && img.naturalWidth >= 200 && img.naturalHeight >= 200);
 
     for (const img of imgs) {
+      console.log("img.src is", img.src);
       const quick = quickHeuristicCheck(img);
       let result;
       if (quick.score >= 0.5) {
@@ -113,7 +119,9 @@
       }
       if (result.verdict === "likely-ai" || result.verdict === "possibly-ai") {
         state.findings.push({ kind: "image", element: img, ...result });
-        if (state.settings.showInlineBadges) attachBadge(img, "image", result);
+        if (state.settings.showReplacement) {
+          replaceImage(img)
+        }
       }
       await yieldToBrowser();
     }
@@ -179,6 +187,13 @@
 
   function yieldToBrowser() {
     return new Promise(r => setTimeout(r, 0));
+  }
+
+  function replaceImage(img) {
+    if (img.srcset) {
+      img.srcset = REPLACEMENT_IMAGE;
+    }
+    img.src = REPLACEMENT_IMAGE;
   }
 
   function attachBadge(target, kind, result) {

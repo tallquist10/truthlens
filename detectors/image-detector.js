@@ -32,7 +32,7 @@ const KNOWN_AI_HOSTS = [
 const AI_FILENAME_HINTS = [
   /midjourney/i, /\bmj\b/i, /stable[-_]?diffusion/i, /\bsd[\d_-]/i,
   /dall[-_]?e/i, /firefly/i, /leonardo/i, /ideogram/i, /flux[-_]/i,
-  /\bai[-_](generated|art|image)/i
+  /\bai[-_](generated|art|image)/i, /claude/i
 ];
 
 export function quickHeuristicCheck(imgElement) {
