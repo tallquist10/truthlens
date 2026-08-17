@@ -10,19 +10,23 @@ async function refresh() {
   if (!tab) return;
   const stats = await chrome.runtime.sendMessage({ type: "TRUTHLENS_GET_TAB_STATS", tabId: tab.id });
   const counts = stats?.counts || { text: 0, image: 0, audio: 0 };
-  $("cText").textContent = counts.text;
-  $("cImage").textContent = counts.image;
-  $("cAudio").textContent = counts.audio;
+  $("cHigh").textContent = counts.image.high;
+  $("cMedium").textContent = counts.image.medium;
+  $("cLow").textContent = counts.image.low;
+  // $("cText").textContent = counts.text;
+  // $("cImage").textContent = counts.image;
+  // $("cAudio").textContent = counts.audio;
   if ((stats?.total || 0) === 0) {
     $("hint").innerHTML = "No AI-generated content flagged on this page yet.";
   } else {
     $("hint").innerHTML = `Flagged <b>${stats.total}</b> suspicious item(s). Click badges on the page for details.`;
   }
 
-  const { tlGlobalStats = { scans: 0, text: 0, image: 0, audio: 0 } } =
+  const { tlGlobalStats = { scans: 0, text: { high: 0, medium: 0, low: 0}, image: { high: 0, medium: 0, low: 0}, audio: { high: 0, medium: 0, low: 0} } } =
     await chrome.storage.local.get("tlGlobalStats");
+  console.log(tlGlobalStats);
   $("gScans").textContent = tlGlobalStats.scans;
-  $("gFlags").textContent = tlGlobalStats.text + tlGlobalStats.image + tlGlobalStats.audio;
+  $("gFlags").textContent = tlGlobalStats.image.high + tlGlobalStats.image.medium + tlGlobalStats.image.low;
 }
 
 $("scan").addEventListener("click", async () => {

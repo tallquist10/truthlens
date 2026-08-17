@@ -30,9 +30,13 @@ chrome.action.onClicked.addListener(() => { /* popup handles it */ });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg?.type === "TRUTHLENS_RESULTS" && sender.tab?.id != null) {
-    const counts = { text: 0, image: 0, audio: 0 };
-    for (const f of msg.findings) counts[f.kind] = (counts[f.kind] || 0) + 1;
-    const total = counts.text + counts.image + counts.audio;
+    const counts = { text: { high: 0, medium: 0, low: 0 }, image: { high: 0, medium: 0, low: 0 }, audio: { high: 0, medium: 0, low: 0 } };
+    for (const f of msg.findings) {
+      console.log(f);
+      counts[f.kind][f.confidence] = (counts[f.kind][f.confidence] || 0) + 1;
+    }
+    // const total = counts.text + counts.image + counts.audio;
+    const total = msg.findings.length;
     tabStats.set(sender.tab.id, {
       url: msg.url, counts, total, ts: Date.now()
     });
@@ -58,12 +62,22 @@ function triggerScan(tabId) {
   });
 }
 
+// async function bumpGlobalStats(counts) {
+//   const { tlGlobalStats = { text: 0, image: 0, audio: 0, scans: 0 } } =
+//     await chrome.storage.local.get("tlGlobalStats");
+//   tlGlobalStats.text += counts.text || 0;
+//   tlGlobalStats.image += counts.image || 0;
+//   tlGlobalStats.audio += counts.audio || 0;
+//   tlGlobalStats.scans += 1;
+//   await chrome.storage.local.set({ tlGlobalStats });
+// }
+
 async function bumpGlobalStats(counts) {
-  const { tlGlobalStats = { text: 0, image: 0, audio: 0, scans: 0 } } =
+  const { tlGlobalStats = { scans: 0, image: { high: 0, medium: 0, low: 0 }} } =
     await chrome.storage.local.get("tlGlobalStats");
-  tlGlobalStats.text += counts.text || 0;
-  tlGlobalStats.image += counts.image || 0;
-  tlGlobalStats.audio += counts.audio || 0;
+  tlGlobalStats.image.high += counts.image.high || 0;
+  tlGlobalStats.image.medium += counts.image.medium || 0;
+  tlGlobalStats.image.low += counts.image.low || 0;
   tlGlobalStats.scans += 1;
   await chrome.storage.local.set({ tlGlobalStats });
 }

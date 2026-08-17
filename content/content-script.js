@@ -79,7 +79,7 @@
         type: "TRUTHLENS_RESULTS",
         url: location.href,
         findings: state.findings.map(f => ({
-          kind: f.kind, verdict: f.verdict, score: f.score
+          kind: f.kind, verdict: f.verdict, confidence: f.confidence, score: f.score
         }))
       });
 
@@ -96,6 +96,7 @@
       const text = block.innerText || block.textContent || "";
       const result = analyzeText(text);
       if (result.verdict === "likely-ai" || result.verdict === "possibly-ai") {
+        console.log(result);
         state.findings.push({ kind: "text", element: block, ...result });
         if (state.settings.showInlineBadges) attachBadge(block, "text", result);
       }
@@ -108,16 +109,18 @@
       .filter(img => isVisible(img) && img.naturalWidth >= 200 && img.naturalHeight >= 200);
 
     for (const img of imgs) {
-      console.log("img.src is", img.src);
-      const quick = quickHeuristicCheck(img);
+      // const quick = quickHeuristicCheck(img);
       let result;
-      if (quick.score >= 0.5) {
-        result = await analyzeImage(img);
-      } else {
-        // For potentially-authentic images, still do a cheap pixel check.
-        result = await analyzeImage(img);
-      }
+      // if (quick.score >= 0.5) {
+      //   result = await analyzeImage(img);
+      // } else {
+      //   // For potentially-authentic images, still do a cheap pixel check.
+      // }
+
+      // right now analyze the image regardless
+      result = await analyzeImage(img);
       if (result.verdict === "likely-ai" || result.verdict === "possibly-ai") {
+        console.log(result);
         state.findings.push({ kind: "image", element: img, ...result });
         if (state.settings.showReplacement) {
           replaceImage(img)
